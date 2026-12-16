@@ -1,10 +1,9 @@
 from datetime import datetime, time
 
-from sqlalchemy import DateTime, Enum, Float, String, Time
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import DateTime, String, Time
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
-from app.models.enums import WindDirection
 
 
 class Weather(Base):
@@ -16,11 +15,6 @@ class Weather(Base):
     last_updated: Mapped[datetime] = mapped_column(DateTime, index=True)
     sunrise: Mapped[time | None] = mapped_column(Time)
 
-    wind_mph: Mapped[float | None] = mapped_column(Float)
-    wind_kph: Mapped[float | None] = mapped_column(Float)
-    wind_degree: Mapped[int | None]
-    wind_direction: Mapped[WindDirection | None] = mapped_column(
-        Enum(WindDirection, name="wind_direction_enum")
+    wind: Mapped["WeatherWind | None"] = relationship(
+        back_populates="weather", uselist=False, cascade="all, delete-orphan"
     )
-    gust_mph: Mapped[float | None] = mapped_column(Float)
-    gust_kph: Mapped[float | None] = mapped_column(Float)

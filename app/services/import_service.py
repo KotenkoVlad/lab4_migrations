@@ -1,9 +1,11 @@
 import pandas as pd
-from sqlalchemy import func, insert, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Weather
+from app.models import Weather, WeatherWind
 from app.models.enums import WindDirection
+
+WIND_FIELDS = ["wind_mph", "wind_kph", "wind_degree", "wind_direction", "gust_mph", "gust_kph"]
 
 # З CSV беремо лише ці колонки (решту ORM не описує)
 CSV_COLUMNS = [
@@ -32,6 +34,13 @@ def import_csv(session: Session, path: str, chunk_size: int = 5000) -> int:
         return 0
     rows = read_csv(path)
     for i in range(0, len(rows), chunk_size):
-        session.execute(insert(Weather), rows[i:i + chunk_size])
+        session.add_all(build_weather(r) for r in rows[i:i + chunk_size])
+        session.flush()
     session.commit()
     return len(rows)
+
+
+def build_weather(row: dict) -> Weather:
+    wind = {k: row[k] for k in WIND_FIELDS}
+    base = {k: v for k, v in row.items() if k not in WIND_FIELDS}
+    return Weather(**base, wind=WeatherWind(**wind))
