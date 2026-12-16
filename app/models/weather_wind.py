@@ -1,4 +1,4 @@
-from sqlalchemy import Enum, Float, ForeignKey
+from sqlalchemy import Boolean, Enum, Float, ForeignKey, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
@@ -21,4 +21,7 @@ class WeatherWind(Base):
     gust_mph: Mapped[float | None] = mapped_column(Float)
     gust_kph: Mapped[float | None] = mapped_column(Float)
 
+    is_safe_to_go_out: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false()
+    )
     weather: Mapped["Weather"] = relationship(back_populates="wind")

@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Weather, WeatherWind
 from app.models.enums import WindDirection
+from app.services.rules import is_safe_to_go_out
 
 WIND_FIELDS = ["wind_mph", "wind_kph", "wind_degree", "wind_direction", "gust_mph", "gust_kph"]
 
@@ -43,4 +44,5 @@ def import_csv(session: Session, path: str, chunk_size: int = 5000) -> int:
 def build_weather(row: dict) -> Weather:
     wind = {k: row[k] for k in WIND_FIELDS}
     base = {k: v for k, v in row.items() if k not in WIND_FIELDS}
+    wind["is_safe_to_go_out"] = is_safe_to_go_out(wind["wind_kph"], wind["gust_kph"])
     return Weather(**base, wind=WeatherWind(**wind))
